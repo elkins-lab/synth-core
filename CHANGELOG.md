@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **`ruff` and `mypy` are pinned exactly** in the `dev` extra. Both were floors (`ruff>=0.3`), so a tool release could turn CI red with no change to the code — and did: ruff 0.17 added rules that failed this repository's untouched source on every platform.
 
+### Removed
+- **`scipy` is no longer a dependency.** It was declared but never imported: the only use of scipy anywhere in the repository was the requirement itself. Every environment installing synth-core was pulling it for nothing, which matters most for the conda package, where it would have been installed into each downstream environment as well.
+
 ### Fixed
 - Import order, `__all__` order, and a test that unpacked the frequency axis from `compute_fsc` and never used it. That value is now checked — one frequency per shell, non-negative and ascending — rather than silenced.
 
