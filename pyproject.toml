@@ -13,10 +13,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    # ruff and mypy are pinned exactly. Both gate CI on rules that change
+    # between releases, so an unpinned floor means a tool release turns CI red
+    # with no change to the code: ruff 0.17 added rules that failed this
+    # repository's untouched source. Bump them deliberately.
     "pytest>=7.0",
     "pytest-cov>=4.0.0",
-    "mypy>=1.0",
-    "ruff>=0.3",
+    "mypy==2.5.0",
+    "ruff==0.17.8",
 ]
 
 [build-system]

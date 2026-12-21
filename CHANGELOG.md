@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.2] - 2026-12-20
 
+### Changed
+- **`ruff` and `mypy` are pinned exactly** in the `dev` extra. Both were floors (`ruff>=0.3`), so a tool release could turn CI red with no change to the code — and did: ruff 0.17 added rules that failed this repository's untouched source on every platform.
+
+### Fixed
+- Import order, `__all__` order, and a test that unpacked the frequency axis from `compute_fsc` and never used it. That value is now checked — one frequency per shell, non-negative and ascending — rather than silenced.
+
 ### Added
 - **MIT licence.** The project had no licence at all: no `LICENSE` file, no `license` field, no classifier and no mention in the README. By default that reserves all rights, so nobody could redistribute it — which blocked packaging for conda-forge, and left synth-nmr (MIT) depending on a package that could not legally be redistributed with it. `LICENSE` is now declared through `license` and `license-files`, so it travels in the wheel and the sdist as well as the repository.
 

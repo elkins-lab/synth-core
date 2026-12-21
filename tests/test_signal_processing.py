@@ -1,7 +1,8 @@
 import unittest
+
 import numpy as np
 
-from synth_core.signal_processing import compute_fsc, add_gaussian_noise
+from synth_core.signal_processing import add_gaussian_noise, compute_fsc
 
 
 class TestSignalProcessing(unittest.TestCase):
@@ -23,6 +24,13 @@ class TestSignalProcessing(unittest.TestCase):
         map2 = add_gaussian_noise(signal, snr)
 
         freqs, fsc = compute_fsc(map1, map2, voxel_size)
+
+        # The frequency axis was returned and then ignored, which newer ruff
+        # flags (RUF059). Check it instead of silencing it: one frequency per
+        # shell, non-negative and ascending.
+        assert len(freqs) == len(fsc)
+        assert np.all(freqs >= 0)
+        assert np.all(np.diff(freqs) > 0)
 
         # FSC should be high at low frequencies and drop at high frequencies.
         # We relax the high-frequency drop to <0.75 instead of <0.5 because Python 3.14

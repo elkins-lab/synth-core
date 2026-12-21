@@ -1,4 +1,4 @@
 from . import constants
-from .signal_processing import compute_fsc, add_gaussian_noise
+from .signal_processing import add_gaussian_noise, compute_fsc
 
-__all__ = ["compute_fsc", "add_gaussian_noise", "constants"]
+__all__ = ["add_gaussian_noise", "compute_fsc", "constants"]
