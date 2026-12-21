@@ -1,8 +1,10 @@
 [project]
 name = "synth-core"
-version = "0.1.1"
+version = "0.1.2"
 description = "Core biophysics algorithms and mathematical utilities for the Elkins Biophysics Suite"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = [
     "numpy>=1.24",
