@@ -1,6 +1,6 @@
 [project]
 name = "synth-core"
-version = "0.1.2"
+version = "0.1.3"
 description = "Core biophysics algorithms and mathematical utilities for the Elkins Biophysics Suite"
 readme = "README.md"
 license = "MIT"
