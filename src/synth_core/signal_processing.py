@@ -44,11 +44,10 @@ def compute_fsc(
     # Create 3D grid of frequencies
     kz_grid, ky_grid, kx_grid = np.meshgrid(kz, ky, kx, indexing="ij")
 
-    # Calculate magnitude of frequency vector for each voxel
-    k = np.sqrt(kz_grid**2 + ky_grid**2 + kx_grid**2)
+    # Calculate magnitude of frequency vector for each voxel, as a flat array
+    k = np.sqrt(kz_grid**2 + ky_grid**2 + kx_grid**2).ravel()
 
-    # Flatten everything
-    k = k.ravel()
+    # Flatten the spectra to match
     cross = cross.ravel()
     p1 = p1.ravel()
     p2 = p2.ravel()
