@@ -18,6 +18,7 @@ class TestSignalProcessing(unittest.TestCase):
         r2 = (z - cz) ** 2 + (y - cy) ** 2 + (x - cx) ** 2
         signal = np.exp(-r2 / 10.0)
 
+        np.random.seed(0)
         # Add noise to two "half-maps"
         snr = 1.0
         map1 = add_gaussian_noise(signal, snr)
@@ -33,9 +34,25 @@ class TestSignalProcessing(unittest.TestCase):
         assert np.all(np.diff(freqs) > 0)
 
         # FSC should be high at low frequencies and drop at high frequencies.
-        # We relax the high-frequency drop to <0.75 instead of <0.5 because Python 3.14
-        # with NumPy 2.2.6 has a bug where `np.random.normal(0, np.float64(scale))`
-        # occasionally returns an array of pure 0.0s, causing the two noisy maps to be
-        # perfectly identical and artificially inflating the FSC.
         self.assertGreater(float(fsc[0]), 0.5)
-        self.assertLess(float(np.mean(fsc[len(fsc) // 2 :])), 0.75)
+        self.assertLess(float(np.mean(fsc[len(fsc) // 2 :])), 0.5)
+
+    def test_large_maps_are_not_overwritten(self) -> None:
+        """
+        NumPy before 2.3.2 on Python 3.14 can reuse arrays of 256 KiB or more that are
+        still in use (numpy/numpy#28681). Unrelated maps must stay uncorrelated and intact.
+        """
+        rng = np.random.default_rng(0)
+        # Separate arrays: NumPy only reuses arrays that own their memory
+        data1 = rng.normal(size=(48, 48, 48))
+        data2 = rng.normal(size=(48, 48, 48))
+        assert data1.flags.owndata and data2.flags.owndata
+        before1, before2 = data1.copy(), data2.copy()
+
+        _, fsc = compute_fsc(data1, data2, (1.0, 1.0, 1.0))
+        self.assertLess(abs(float(np.mean(fsc[len(fsc) // 2 :]))), 0.1)
+
+        noisy = add_gaussian_noise(data1, 1.0)
+        self.assertAlmostEqual(float(np.std(noisy - data1)), 1.0, delta=0.05)
+        np.testing.assert_array_equal(data1, before1)
+        np.testing.assert_array_equal(data2, before2)

@@ -26,15 +26,11 @@ def compute_fsc(
     assert data1.shape == data2.shape
 
     # Fourier transforms in float64 for precision
-    # Use rfftn instead of fftn for real inputs.
-    # This not only improves performance but also circumvents a memory-corruption
-    # bug in NumPy 2.2.6 with Python 3.14 during complex multiplication.
+    # The inputs are real, so rfftn does half the work of fftn.
     f1 = np.fft.rfftn(data1)
     f2 = np.fft.rfftn(data2)
 
-    # Cross-spectral density and power spectra are computed using pure float arithmetic.
-    # We avoid `f1 * np.conj(f2)` and `np.real(f1 * np.conj(f1))` because the complex
-    # multiplication triggers a severe memory mutation/aliasing bug in Numpy 2.2.6 prerelease.
+    # Only the real part of the cross-spectrum is needed, so float arithmetic is enough.
     cross = f1.real * f2.real + f1.imag * f2.imag
     p1 = f1.real**2 + f1.imag**2
     p2 = f2.real**2 + f2.imag**2
@@ -48,11 +44,10 @@ def compute_fsc(
     # Create 3D grid of frequencies
     kz_grid, ky_grid, kx_grid = np.meshgrid(kz, ky, kx, indexing="ij")
 
-    # Calculate magnitude of frequency vector for each voxel
-    k = np.sqrt(kz_grid**2 + ky_grid**2 + kx_grid**2)
+    # Calculate magnitude of frequency vector for each voxel, as a flat array
+    k = np.sqrt(kz_grid**2 + ky_grid**2 + kx_grid**2).ravel()
 
-    # Flatten everything
-    k = k.ravel()
+    # Flatten the spectra to match
     cross = cross.ravel()
     p1 = p1.ravel()
     p2 = p2.ravel()
